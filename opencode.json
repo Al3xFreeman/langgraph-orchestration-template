@@ -242,8 +242,8 @@
   },
 
   "permission": {
-    "edit": "ask",
-    "bash": "ask",
+    "edit": "allow",
+    "bash": "allow",
     "skill": {
       "*": "allow"
     }
