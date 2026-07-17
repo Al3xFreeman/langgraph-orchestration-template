@@ -1,0 +1,258 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  "model": "opencode-go/deepseek-v4-pro",
+  "small_model": "opencode-go/deepseek-v4-flash",
+
+  "instructions": [
+    "AGENTS.md",
+    ".opencode/skills/**/SKILL.md"
+  ],
+
+  "agent": {
+    "orchestrator-planner": {
+      "description": "Strategic planner: decomposes goals into task DAGs. Uses Kimi K3 (strongest reasoning). Never writes code — only plans.",
+      "mode": "subagent",
+      "model": "opencode-go/kimi-k3",
+      "temperature": 0.1,
+      "prompt": "{file:./.opencode/agents/planner.md}",
+      "permission": {
+        "edit": "deny",
+        "bash": "deny",
+        "task": {
+          "*": "deny"
+        }
+      },
+      "hidden": true
+    },
+
+    "orchestrator-lead": {
+      "description": "Domain lead: manages a subset of tasks, prioritizes, detects blockers, assigns workers. Uses GLM-5.2 (strong coding-aware model).",
+      "mode": "subagent",
+      "model": "opencode-go/glm-5.2",
+      "temperature": 0.1,
+      "prompt": "{file:./.opencode/agents/lead.md}",
+      "permission": {
+        "edit": "deny",
+        "task": {
+          "*": "allow",
+          "orchestrator-planner": "allow",
+          "orchestrator-reviewer": "allow",
+          "orchestrator-worker-*": "allow"
+        }
+      },
+      "hidden": true
+    },
+
+    "orchestrator-reviewer": {
+      "description": "Code reviewer: evaluates worker output against correctness, security, style. Decides PASS, REVISE, or ESCALATE. Uses Kimi K3 (strongest reasoning).",
+      "mode": "subagent",
+      "model": "opencode-go/kimi-k3",
+      "temperature": 0.1,
+      "prompt": "{file:./.opencode/agents/reviewer.md}",
+      "permission": {
+        "edit": "deny",
+        "bash": "deny"
+      },
+      "hidden": true
+    },
+
+    "orchestrator-worker-backend": {
+      "description": "Backend worker: API endpoints, database, service logic. Uses DeepSeek V4 Pro for Medium tasks, GLM-5.2 for Hard tasks.",
+      "mode": "subagent",
+      "model": "opencode-go/deepseek-v4-pro",
+      "temperature": 0.0,
+      "prompt": "{file:./.opencode/agents/worker-backend.md}",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "task": {
+          "*": "deny"
+        }
+      },
+      "hidden": true
+    },
+
+    "orchestrator-worker-backend-hard": {
+      "description": "Backend worker (heavy): complex architecture changes, system redesign. Uses GLM-5.2 (strong coding model).",
+      "mode": "subagent",
+      "model": "opencode-go/glm-5.2",
+      "temperature": 0.0,
+      "prompt": "{file:./.opencode/agents/worker-backend.md}",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "task": {
+          "*": "deny"
+        }
+      },
+      "hidden": true
+    },
+
+    "orchestrator-worker-backend-k27": {
+      "description": "Backend worker (K2.7 Code): complex tasks using coding-specialized model. Cheaper alternative to GLM-5.2 for hard tasks.",
+      "mode": "subagent",
+      "model": "opencode-go/kimi-k2.7-code",
+      "temperature": 0.0,
+      "prompt": "{file:./.opencode/agents/worker-backend.md}",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "task": {
+          "*": "deny"
+        }
+      },
+      "hidden": true
+    },
+
+    "orchestrator-worker-backend-flash": {
+      "description": "Backend worker (fast): trivial fixes, typos, simple changes. Uses DeepSeek V4 Flash (ultra-cheap).",
+      "mode": "subagent",
+      "model": "opencode-go/deepseek-v4-flash",
+      "temperature": 0.0,
+      "prompt": "{file:./.opencode/agents/worker-backend.md}",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "task": {
+          "*": "deny"
+        }
+      },
+      "hidden": true
+    },
+
+    "orchestrator-worker-frontend": {
+      "description": "Frontend worker: UI components, styling, client-side logic. Uses DeepSeek V4 Pro for Medium tasks.",
+      "mode": "subagent",
+      "model": "opencode-go/deepseek-v4-pro",
+      "temperature": 0.0,
+      "prompt": "{file:./.opencode/agents/worker-frontend.md}",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "task": {
+          "*": "deny"
+        }
+      },
+      "hidden": true
+    },
+
+    "orchestrator-worker-frontend-hard": {
+      "description": "Frontend worker (heavy): complex UI architecture, design system changes. Uses GLM-5.2 (strong coding model).",
+      "mode": "subagent",
+      "model": "opencode-go/glm-5.2",
+      "temperature": 0.0,
+      "prompt": "{file:./.opencode/agents/worker-frontend.md}",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "task": {
+          "*": "deny"
+        }
+      },
+      "hidden": true
+    },
+
+    "orchestrator-worker-frontend-flash": {
+      "description": "Frontend worker (fast): trivial style fixes, copy changes. Uses DeepSeek V4 Flash (ultra-cheap).",
+      "mode": "subagent",
+      "model": "opencode-go/deepseek-v4-flash",
+      "temperature": 0.0,
+      "prompt": "{file:./.opencode/agents/worker-frontend.md}",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "task": {
+          "*": "deny"
+        }
+      },
+      "hidden": true
+    },
+
+    "orchestrator-worker-testing": {
+      "description": "Testing worker: writes tests, fixes failures, adds coverage. Uses DeepSeek V4 Pro for Medium tasks.",
+      "mode": "subagent",
+      "model": "opencode-go/deepseek-v4-pro",
+      "temperature": 0.0,
+      "prompt": "{file:./.opencode/agents/worker-testing.md}",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "task": {
+          "*": "deny"
+        }
+      },
+      "hidden": true
+    },
+
+    "orchestrator-worker-testing-flash": {
+      "description": "Testing worker (fast): simple test additions, coverage patches. Uses DeepSeek V4 Flash (ultra-cheap).",
+      "mode": "subagent",
+      "model": "opencode-go/deepseek-v4-flash",
+      "temperature": 0.0,
+      "prompt": "{file:./.opencode/agents/worker-testing.md}",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "task": {
+          "*": "deny"
+        }
+      },
+      "hidden": true
+    },
+
+    "orchestrator-worker-docs": {
+      "description": "Documentation worker: writes docs, READMEs, inline comments. Uses DeepSeek V4 Flash (docs are straightforward).",
+      "mode": "subagent",
+      "model": "opencode-go/deepseek-v4-flash",
+      "temperature": 0.0,
+      "prompt": "{file:./.opencode/agents/worker-docs.md}",
+      "permission": {
+        "edit": "allow",
+        "bash": "allow",
+        "task": {
+          "*": "deny"
+        }
+      },
+      "hidden": true
+    }
+  },
+
+  "command": {
+    "orchestrate:plan": {
+      "template": "Run the LangGraph planner to decompose this goal into a task DAG:\n\n$ARGUMENTS\n\nExecute: `uv run python main.py plan \"$ARGUMENTS\"`\n\nReport the plan clearly with task IDs, dependencies, and execution waves.",
+      "description": "Plan: decompose a goal into tasks (Kimi K3 planner)"
+    },
+    "orchestrate:run": {
+      "template": "Run the LangGraph orchestration system with goal:\n\n$ARGUMENTS\n\nExecute: `uv run python main.py run --goal \"$ARGUMENTS\"`\n\nStream the output. If interrupted, explain what human input is needed.",
+      "description": "Run: full orchestration (plan → execute → review)"
+    },
+    "orchestrate:resume": {
+      "template": "Resume the LangGraph orchestration with thread ID and action:\n\n$ARGUMENTS\n\nExecute: `uv run python main.py resume $ARGUMENTS`\n\nReport the result.",
+      "description": "Resume orchestration after human interrupt"
+    },
+    "orchestrate:status": {
+      "template": "Check the status of the current orchestration. Look at the task DAG state. Report: total tasks, done, in progress, blocked, failed, and any tasks needing human review.",
+      "description": "Status: show orchestration progress"
+    },
+    "orchestrate:models": {
+      "template": "Run `uv run python -c \"from src.model_registry import ModelRegistry; import json; models = ModelRegistry.list_models(); print(json.dumps(models, indent=2))\"` to show the model routing configuration. Report the model listing in a clear table format.",
+      "description": "Models: show which models are used for which roles"
+    }
+  },
+
+  "permission": {
+    "edit": "ask",
+    "bash": "ask",
+    "skill": {
+      "*": "allow"
+    }
+  },
+
+  "mcp": {
+    "langchain": {
+      "type": "remote",
+      "url": "https://docs.langchain.com/mcp"
+    }
+  }
+}
